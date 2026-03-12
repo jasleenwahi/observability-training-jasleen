@@ -16,7 +16,6 @@ services:
     environment:
       SPRING_APPLICATION_NAME: "item-service"
       APP_ENVIRONMENT: docker
-      APP_FAILURE_ENABLED: "false"
 
   loki:
     image: grafana/loki:latest
