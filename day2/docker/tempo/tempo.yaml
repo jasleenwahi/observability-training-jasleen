@@ -1,0 +1,32 @@
+# Tempo server configuration
+server:
+  http_listen_address: 0.0.0.0   # Bind to all network interfaces
+  http_listen_port: 3200         # Port to access Tempo’s HTTP endpoints (query, metrics)
+
+# Distributor receives traces and forwards them to ingesters
+distributor:
+  receivers:
+    otlp:                        # OTLP receiver (OpenTelemetry Protocol)
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317 # gRPC port for receiving traces
+        http:
+          endpoint: 0.0.0.0:4318 # HTTP port for receiving traces
+
+# Ingester handles incoming traces, organizes them, and stores in backend
+ingester:
+  lifecycler:
+    ring:
+      kvstore:
+        store: inmemory           # In-memory key-value store for ingester ring
+      replication_factor: 1       # Number of replicas for ingesters
+    final_sleep: 0s               # Delay before shutting down ingester
+
+# Storage configuration for traces
+storage:
+  trace:
+    backend: local                # Store traces locally (can also use S3, GCS, etc.)
+    local:
+      path: /tmp/tempo/blocks     # Directory for storing trace blocks
+    wal:
+      path: /tmp/tempo/wal        # Write-Ahead Log path for durability
